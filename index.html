@@ -129,10 +129,15 @@
         box-shadow: 0 16px 42px rgb(45 37 25 / 16%);
       }
 
-      .alphabet-menu:hover .alphabet-popover,
-      .alphabet-menu:focus-within .alphabet-popover,
       .alphabet-menu.open .alphabet-popover {
         display: block;
+      }
+
+      @media (hover: hover) and (pointer: fine) {
+        .alphabet-menu:hover .alphabet-popover,
+        .alphabet-menu:focus-within .alphabet-popover {
+          display: block;
+        }
       }
 
       .alphabet-popover h2 {

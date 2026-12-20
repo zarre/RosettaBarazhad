@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f0e5">
+    <title>Word of the day — Barazhad</title>
+    <style>
+      @font-face {
+        font-family: "Barazhad";
+        src: url("./barazhad/Barazhad.otf") format("opentype");
+        font-style: normal;
+        font-weight: 400;
+        font-display: swap;
+        unicode-range: U+0030-0039, U+0041-005A;
+      }
+
+      :root {
+        color-scheme: light;
+        font-family: Georgia, "Times New Roman", serif;
+        color: #25251f;
+        background: #f5f0e5;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% 35%, rgb(255 255 255 / 70%), transparent 58%),
+          #f5f0e5;
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      .page {
+        width: min(100% - 40px, 920px);
+        margin: 0 auto;
+        padding: 28px 0 64px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        min-height: 70px;
+      }
+
+      .mode-switch {
+        display: flex;
+        gap: 5px;
+        padding: 4px;
+        border: 1px solid #ded5c4;
+        border-radius: 9px;
+        background: rgb(255 253 248 / 72%);
+      }
+
+      .mode-button {
+        padding: 8px 11px;
+        border: 0;
+        border-radius: 6px;
+        color: #756d5e;
+        background: transparent;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      .mode-button[aria-pressed="true"] {
+        color: #3e382e;
+        background: #ebe2d0;
+      }
+
+      .mode-button:focus-visible {
+        outline: 3px solid #9a6c38;
+        outline-offset: 2px;
+      }
+
+      .alphabet-menu {
+        position: relative;
+        z-index: 2;
+      }
+
+      .alphabet-trigger {
+        display: grid;
+        width: 48px;
+        height: 48px;
+        place-items: center;
+        border: 1px solid #d5cdbb;
+        border-radius: 50%;
+        color: #514a3c;
+        background: #fffdf8;
+        cursor: pointer;
+        transition: background 160ms ease, transform 160ms ease;
+      }
+
+      .alphabet-trigger:hover {
+        background: #ebe2d0;
+        transform: translateY(-1px);
+      }
+
+      .alphabet-trigger:focus-visible,
+      .letter-cell:focus-visible,
+      .retry-button:focus-visible {
+        outline: 3px solid #9a6c38;
+        outline-offset: 3px;
+      }
+
+      .alphabet-popover {
+        position: absolute;
+        top: 58px;
+        left: 0;
+        display: none;
+        width: min(510px, calc(100vw - 40px));
+        padding: 18px;
+        border: 1px solid #ded5c4;
+        border-radius: 12px;
+        background: #fffdf8;
+        box-shadow: 0 16px 42px rgb(45 37 25 / 16%);
+      }
+
+      .alphabet-menu:hover .alphabet-popover,
+      .alphabet-menu:focus-within .alphabet-popover,
+      .alphabet-menu.open .alphabet-popover {
+        display: block;
+      }
+
+      .alphabet-popover h2 {
+        margin: 0 0 14px;
+        font-size: 15px;
+        font-weight: 400;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .alphabet-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .digit-grid {
+        display: grid;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid #e5ddce;
+      }
+
+      .alphabet-pair {
+        display: flex;
+        min-height: 57px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 7px;
+        background: #f7f2e9;
+      }
+
+      .alphabet-glyph {
+        font-family: "Barazhad", serif;
+        font-size: 25px;
+        line-height: 1;
+      }
+
+      .alphabet-latin {
+        margin-top: 4px;
+        color: #817966;
+        font-size: 11px;
+      }
+
+      main {
+        padding-top: clamp(24px, 8vh, 68px);
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin: 0;
+        color: #8b7659;
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 12px 0 0;
+        font-size: clamp(31px, 5vw, 46px);
+        font-weight: 400;
+        letter-spacing: -0.035em;
+      }
+
+      .word-display {
+        min-height: 1.25em;
+        margin: 34px 0 23px;
+        font-family: "Barazhad", serif;
+        font-size: clamp(54px, 12vw, 100px);
+        line-height: 1.15;
+        overflow-wrap: anywhere;
+      }
+
+      .word-display[hidden],
+      .loading-message[hidden],
+      .game[hidden],
+      .result[hidden] {
+        display: none;
+      }
+
+      .loading-message,
+      .status-message,
+      .storage-notice {
+        min-height: 1.5em;
+        color: #756d5e;
+        font-size: 15px;
+      }
+
+      .storage-notice {
+        margin: 14px 0 0;
+        color: #a43530;
+      }
+
+      .game {
+        margin-top: 15px;
+      }
+
+      .letter-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 9px;
+      }
+
+      .next-practice-button[hidden] {
+        display: none;
+      }
+
+      .letter-cell {
+        width: clamp(43px, 8vw, 58px);
+        height: clamp(52px, 9vw, 68px);
+        padding: 3px;
+        border: 1px solid #cfc5b2;
+        border-radius: 7px;
+        color: #25251f;
+        background: rgb(255 253 248 / 82%);
+        font-family: inherit;
+        font-size: 34px;
+        text-align: center;
+        text-transform: uppercase;
+        transition: border-color 140ms ease, color 140ms ease, background 140ms ease;
+      }
+
+      .letter-cell.correct {
+        border-color: #42865c;
+        color: #287044;
+        background: #e7f2e8;
+      }
+
+      .letter-cell.incorrect {
+        border-color: #b94d46;
+        color: #a43530;
+        background: #f8e9e5;
+      }
+
+      .status-message {
+        margin: 16px 0 0;
+      }
+
+      .result {
+        width: min(100%, 680px);
+        margin: 48px auto 0;
+        padding-top: 26px;
+        border-top: 1px solid #ded5c4;
+      }
+
+      .result h2 {
+        margin: 0 0 17px;
+        color: #8b7659;
+        font-size: 13px;
+        font-weight: 400;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+      }
+
+      .secondary-body {
+        margin: 0;
+        font-family: "Barazhad", serif;
+        font-size: clamp(26px, 5vw, 38px);
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+      }
+
+      .error-message {
+        color: #a43530;
+      }
+
+      .retry-button {
+        margin-top: 10px;
+        padding: 8px 14px;
+        border: 1px solid #cfc5b2;
+        border-radius: 6px;
+        color: #514a3c;
+        background: #fffdf8;
+        cursor: pointer;
+      }
+
+      .retry-button:hover {
+        background: #ebe2d0;
+      }
+
+      @media (max-width: 480px) {
+        .page {
+          width: min(100% - 28px, 920px);
+          padding-top: 18px;
+        }
+
+        .alphabet-grid {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+
+        .digit-grid {
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+        }
+
+        .letter-row {
+          gap: 6px;
+        }
+
+        .mode-button {
+          padding: 8px;
+          font-size: 12px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topbar">
+        <div class="alphabet-menu" id="alphabet-menu">
+          <button
+            class="alphabet-trigger"
+            id="alphabet-trigger"
+            type="button"
+            aria-label="Show the Barazhad alphabet and digits"
+            aria-expanded="false"
+            aria-controls="alphabet-popover"
+          >
+            <svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none">
+              <path d="M3.5 5.25c3.1-.9 6-.35 8.5 1.6v13c-2.5-1.95-5.4-2.5-8.5-1.6v-13Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M20.5 5.25c-3.1-.9-6-.35-8.5 1.6v13c2.5-1.95 5.4-2.5 8.5-1.6v-13Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+              <path d="M6.5 9.1c1.35-.25 2.55-.13 3.6.37M6.5 12.2c1.35-.25 2.55-.13 3.6.37m7.4-3.47c-1.35-.25-2.55-.13-3.6.37m3.6 2.36c-1.35-.25-2.55-.13-3.6.37" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <section class="alphabet-popover" id="alphabet-popover" aria-label="Barazhad alphabet and digits">
+            <h2>Barazhad alphabet &amp; digits</h2>
+            <div class="alphabet-grid" id="alphabet-grid"></div>
+            <div class="digit-grid" id="digit-grid"></div>
+          </section>
+        </div>
+        <nav class="mode-switch" aria-label="Game mode">
+          <button class="mode-button" id="daily-mode" type="button" aria-pressed="true">Word of the day</button>
+          <button class="mode-button" id="practice-mode" type="button" aria-pressed="false">Practice</button>
+        </nav>
+      </header>
+
+      <main>
+        <p class="eyebrow" id="eyebrow">Ordnet.dk · Danish word of the day</p>
+        <h1 id="page-title">Can you read the runes?</h1>
+        <p class="loading-message" id="loading-message" role="status">Loading today's word…</p>
+        <p class="loading-message" id="practice-empty" role="status" hidden></p>
+        <p class="word-display" id="word-display" aria-label="Word of the day" hidden></p>
+
+        <section class="game" id="game" aria-label="Guess the word" hidden>
+          <div class="letter-row" id="letter-row"></div>
+          <p class="status-message" id="status-message" aria-live="polite"></p>
+          <button class="retry-button next-practice-button" id="next-practice-word" type="button" hidden>Next word</button>
+        </section>
+
+        <p class="storage-notice" id="storage-notice" role="status" hidden></p>
+
+        <section class="result" id="result" aria-live="polite" hidden>
+          <h2>Today's explanation</h2>
+          <p class="secondary-body" id="secondary-body"></p>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      const alphabetMenu = document.querySelector("#alphabet-menu");
+      const alphabetTrigger = document.querySelector("#alphabet-trigger");
+      const alphabetGrid = document.querySelector("#alphabet-grid");
+      const digitGrid = document.querySelector("#digit-grid");
+      const dailyModeButton = document.querySelector("#daily-mode");
+      const practiceModeButton = document.querySelector("#practice-mode");
+      const eyebrow = document.querySelector("#eyebrow");
+      const pageTitle = document.querySelector("#page-title");
+      const loadingMessage = document.querySelector("#loading-message");
+      const practiceEmpty = document.querySelector("#practice-empty");
+      const wordDisplay = document.querySelector("#word-display");
+      const game = document.querySelector("#game");
+      const letterRow = document.querySelector("#letter-row");
+      const statusMessage = document.querySelector("#status-message");
+      const nextPracticeButton = document.querySelector("#next-practice-word");
+      const result = document.querySelector("#result");
+      const secondaryBody = document.querySelector("#secondary-body");
+      const storageNotice = document.querySelector("#storage-notice");
+      const DAILY_BODY_KEY = "barazhad.dailyBody";
+      const DAILY_CONTENT_KEY = "barazhad.dailyContent";
+      const PRACTICE_WORDS_KEY = "barazhad.practiceWords";
+      let currentMode = "daily";
+      let dailyAnswer = "";
+      let dailyExplanation = "";
+      let currentAnswer = "";
+      let practiceWords = loadStoredPracticeWords();
+      let practicePool = [];
+      let isLoadingDailyWord = true;
+
+      function addAlphabetPair(grid, character) {
+        const pair = document.createElement("div");
+        pair.className = "alphabet-pair";
+
+        const glyph = document.createElement("span");
+        glyph.className = "alphabet-glyph";
+        glyph.textContent = character;
+
+        const latin = document.createElement("span");
+        latin.className = "alphabet-latin";
+        latin.textContent = character;
+
+        pair.append(glyph, latin);
+        grid.append(pair);
+      }
+
+      for (const letter of alphabet) addAlphabetPair(alphabetGrid, letter);
+      for (const digit of "0123456789") addAlphabetPair(digitGrid, digit);
+
+      alphabetTrigger.addEventListener("click", () => {
+        const isOpen = alphabetMenu.classList.toggle("open");
+        alphabetTrigger.setAttribute("aria-expanded", String(isOpen));
+      });
+
+      document.addEventListener("pointerdown", (event) => {
+        if (!alphabetMenu.contains(event.target)) {
+          alphabetMenu.classList.remove("open");
+          alphabetTrigger.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          alphabetMenu.classList.remove("open");
+          alphabetTrigger.setAttribute("aria-expanded", "false");
+          alphabetTrigger.focus();
+        }
+      });
+
+      dailyModeButton.addEventListener("click", () => showMode("daily"));
+      practiceModeButton.addEventListener("click", () => showMode("practice"));
+      nextPracticeButton.addEventListener("click", showNextPracticeWord);
+
+      function toBarazhad(text) {
+        return text
+          .toUpperCase()
+          .replaceAll("Æ", "AE")
+          .replaceAll("Ø", "OE")
+          .replaceAll("Å", "AA")
+          .normalize("NFD")
+          .replace(/\p{M}/gu, "");
+      }
+
+      function wordsFromBody(body) {
+        return toBarazhad(body).match(/[A-Z]+/g) || [];
+      }
+
+      function showStorageNotice(message) {
+        storageNotice.textContent = message;
+        storageNotice.hidden = false;
+      }
+
+      function uniquePracticeWords(...lists) {
+        return [...new Set(lists.flat().filter((word) => typeof word === "string" && /^[A-Z]+$/.test(word)))];
+      }
+
+      function loadStoredPracticeWords() {
+        try {
+          const stored = localStorage.getItem(PRACTICE_WORDS_KEY);
+          if (!stored) return [];
+          const words = JSON.parse(stored);
+          if (!Array.isArray(words)) throw new Error("Saved practice words are not a list.");
+          const uniqueWords = uniquePracticeWords(words);
+          if (uniqueWords.length !== words.length) {
+            try {
+              localStorage.setItem(PRACTICE_WORDS_KEY, JSON.stringify(uniqueWords));
+            } catch (error) {
+              showStorageNotice("Duplicate saved practice words couldn't be removed from this browser.");
+            }
+          }
+          return uniqueWords;
+        } catch (error) {
+          showStorageNotice("Saved practice words couldn't be read; today's word will refresh them.");
+          return [];
+        }
+      }
+
+      function savePracticeDataInBrowser(data, words) {
+        try {
+          localStorage.setItem(DAILY_BODY_KEY, data.daily_body);
+          localStorage.setItem(DAILY_CONTENT_KEY, JSON.stringify({
+            daily_body: data.daily_body,
+            daily_word: data.daily_word,
+            secondary_body: data.secondary_body,
+            publication_date: data.publication_date,
+            practice_words: words,
+          }));
+          localStorage.setItem(PRACTICE_WORDS_KEY, JSON.stringify(words));
+        } catch (error) {
+          showStorageNotice("Practice data couldn't be saved in this browser.");
+        }
+      }
+
+      function readCachedDailyData() {
+        try {
+          const cached = localStorage.getItem(DAILY_CONTENT_KEY);
+          if (cached) {
+            const data = JSON.parse(cached);
+            if (
+              data &&
+              typeof data.daily_body === "string" &&
+              typeof data.daily_word === "string" &&
+              typeof data.secondary_body === "string"
+            ) {
+              return data;
+            }
+          }
+
+          const body = localStorage.getItem(DAILY_BODY_KEY) || "";
+          if (!body) return null;
+          return {
+            daily_body: body,
+            daily_word: extractWord(body),
+            secondary_body: "",
+            publication_date: "",
+            practice_words: [],
+          };
+        } catch (error) {
+          showStorageNotice("The browser copy of daily data couldn't be read.");
+          return null;
+        }
+      }
+
+      function applyPracticeData(data) {
+        if (
+          !data ||
+          typeof data !== "object" ||
+          typeof data.daily_body !== "string" ||
+          (data.practice_words !== undefined && !Array.isArray(data.practice_words))
+        ) {
+          throw new Error("The published practice data is invalid.");
+        }
+
+        const dailyWord = typeof data.daily_word === "string"
+          ? data.daily_word
+          : extractWord(data.daily_body);
+        const answer = toBarazhad(dailyWord).replace(/[^A-Z]/g, "");
+        if (!answer) throw new Error("The published data has no readable daily word.");
+        if (data.secondary_body !== undefined && typeof data.secondary_body !== "string") {
+          throw new Error("The published explanation is invalid.");
+        }
+
+        dailyAnswer = answer;
+        dailyExplanation = data.secondary_body || "";
+        const savedData = {
+          daily_body: data.daily_body,
+          daily_word: dailyWord,
+          secondary_body: dailyExplanation,
+          publication_date: typeof data.publication_date === "string" ? data.publication_date : "",
+        };
+        practiceWords = uniquePracticeWords(
+          practiceWords,
+          Array.isArray(data.practice_words) ? data.practice_words : [],
+          [dailyAnswer],
+          wordsFromBody(dailyExplanation),
+        );
+        practicePool = [];
+        savePracticeDataInBrowser(savedData, practiceWords);
+        isLoadingDailyWord = false;
+        if (currentMode === "daily") {
+          loadingMessage.hidden = true;
+          buildGame(dailyAnswer, dailyExplanation, "daily");
+        } else if (!currentAnswer) {
+          showNextPracticeWord();
+        }
+      }
+
+      function extractWord(body, fallback) {
+        const parsed = new DOMParser().parseFromString(body || "", "text/html");
+        const markedWord = parsed.querySelector("holem")?.textContent?.trim();
+        return markedWord || fallback?.trim() || parsed.body.textContent.trim();
+      }
+
+      function showError(message) {
+        loadingMessage.classList.add("error-message");
+        loadingMessage.textContent = message;
+        const retry = document.createElement("button");
+        retry.className = "retry-button";
+        retry.type = "button";
+        retry.textContent = "Try again";
+        retry.addEventListener("click", loadPracticeData);
+        loadingMessage.append(" ", retry);
+      }
+
+      async function loadPracticeData() {
+        isLoadingDailyWord = true;
+        if (currentMode === "daily") {
+          loadingMessage.classList.remove("error-message");
+          loadingMessage.replaceChildren("Loading today's word…");
+          loadingMessage.hidden = false;
+          wordDisplay.hidden = true;
+          game.hidden = true;
+          result.hidden = true;
+        }
+
+        try {
+          const response = await fetch("./practice-data.json", {
+            headers: { Accept: "application/json" },
+          });
+          if (!response.ok) throw new Error(`Practice data returned ${response.status}.`);
+          applyPracticeData(await response.json());
+        } catch (error) {
+          const cachedData = readCachedDailyData();
+          if (cachedData) {
+            try {
+              applyPracticeData(cachedData);
+              showStorageNotice("Today's published data couldn't be loaded; showing the saved copy.");
+              return;
+            } catch (cacheError) {
+              error = cacheError;
+            }
+          }
+
+          isLoadingDailyWord = false;
+          if (currentMode === "daily") {
+            showError(error instanceof Error ? error.message : "Could not load today's word.");
+          } else if (!practiceWords.length) {
+            showNextPracticeWord();
+          }
+        }
+      }
+
+      function checkAnswer(inputs, answer) {
+        let solved = true;
+        inputs.forEach((input, index) => {
+          const value = input.value.toUpperCase();
+          const isCorrect = value === answer[index];
+          input.classList.toggle("correct", Boolean(value) && isCorrect);
+          input.classList.toggle("incorrect", Boolean(value) && !isCorrect);
+          if (!isCorrect) solved = false;
+        });
+        return solved;
+      }
+
+      function buildGame(answer, explanation, mode) {
+        currentAnswer = answer;
+        letterRow.replaceChildren();
+        nextPracticeButton.hidden = true;
+        result.hidden = true;
+        secondaryBody.textContent = "";
+        wordDisplay.textContent = answer;
+        wordDisplay.hidden = false;
+        game.hidden = false;
+
+        const inputs = Array.from(answer, (_, index) => {
+          const input = document.createElement("input");
+          input.className = "letter-cell";
+          input.type = "text";
+          input.autocomplete = "off";
+          input.autocapitalize = "characters";
+          input.spellcheck = false;
+          input.inputMode = "text";
+          input.setAttribute("aria-label", `Letter ${index + 1} of ${answer.length}`);
+          letterRow.append(input);
+
+          input.addEventListener("input", () => {
+            const entered = toBarazhad(input.value).replace(/[^A-Z]/g, "");
+            const letters = Array.from(entered);
+            input.value = letters[0] || "";
+            letters.slice(1).forEach((letter, offset) => {
+              const next = inputs[index + offset + 1];
+              if (next) next.value = letter;
+            });
+
+            if (input.value && inputs[index + 1]) inputs[index + 1].focus();
+            const solved = checkAnswer(inputs, answer);
+            statusMessage.textContent = solved
+              ? mode === "daily"
+                ? "Solved! Today's explanation is below."
+                : "Solved! Choose Next word when you're ready."
+              : "Type a letter in each box.";
+            if (solved) {
+              if (mode === "daily") {
+                secondaryBody.textContent = toBarazhad(explanation);
+                result.hidden = false;
+              } else {
+                nextPracticeButton.hidden = false;
+              }
+            } else {
+              nextPracticeButton.hidden = true;
+              result.hidden = true;
+            }
+          });
+
+          input.addEventListener("keydown", (event) => {
+            if (event.key === "Backspace" && !input.value && inputs[index - 1]) {
+              inputs[index - 1].focus();
+            } else if (event.key === "ArrowLeft" && inputs[index - 1]) {
+              inputs[index - 1].focus();
+            } else if (event.key === "ArrowRight" && inputs[index + 1]) {
+              inputs[index + 1].focus();
+            }
+          });
+          return input;
+        });
+
+        statusMessage.textContent = "Type a letter in each box.";
+      }
+
+      function refillPracticePool() {
+        practicePool = [...practiceWords];
+        for (let index = practicePool.length - 1; index > 0; index--) {
+          const otherIndex = Math.floor(Math.random() * (index + 1));
+          [practicePool[index], practicePool[otherIndex]] =
+            [practicePool[otherIndex], practicePool[index]];
+        }
+        if (practicePool.length > 1 && practicePool[practicePool.length - 1] === currentAnswer) {
+          [practicePool[0], practicePool[practicePool.length - 1]] =
+            [practicePool[practicePool.length - 1], practicePool[0]];
+        }
+      }
+
+      function showNextPracticeWord() {
+        if (!practiceWords.length) {
+          currentAnswer = "";
+          wordDisplay.hidden = true;
+          game.hidden = true;
+          result.hidden = true;
+          practiceEmpty.textContent = isLoadingDailyWord
+            ? "No saved practice words yet. Loading today's word…"
+            : "No practice words are saved yet. Load the word of the day first.";
+          practiceEmpty.hidden = false;
+          return;
+        }
+        practiceEmpty.hidden = true;
+        if (!practicePool.length) refillPracticePool();
+        buildGame(practicePool.pop(), "", "practice");
+      }
+
+      function showMode(mode) {
+        currentMode = mode;
+        const isDaily = mode === "daily";
+        dailyModeButton.setAttribute("aria-pressed", String(isDaily));
+        practiceModeButton.setAttribute("aria-pressed", String(!isDaily));
+        eyebrow.textContent = isDaily
+          ? "Ordnet.dk · Danish word of the day"
+          : "Practice · Words from today's explanation";
+        pageTitle.textContent = isDaily ? "Can you read the runes?" : "Practice your runes";
+        loadingMessage.hidden = true;
+        practiceEmpty.hidden = true;
+        result.hidden = true;
+
+        if (isDaily) {
+          if (dailyAnswer) {
+            buildGame(dailyAnswer, dailyExplanation, "daily");
+          } else {
+            currentAnswer = "";
+            wordDisplay.hidden = true;
+            game.hidden = true;
+            loadingMessage.textContent = "Loading today's word…";
+            loadingMessage.hidden = false;
+          }
+          return;
+        }
+
+        showNextPracticeWord();
+      }
+
+      loadPracticeData();
+    </script>
+  </body>
+</html>

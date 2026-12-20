@@ -1,6 +1,7 @@
 {
   "daily_body": "<Holem>glohed</Holem><Lemklas>adjektiv</Lemklas><Betydning>meget varm</Betydning><a query=\"glohed\">Slå op</a>",
   "daily_word": "glohed",
+  "daily_meaning": "meget varm",
   "secondary_body": "Forstærkende forled er ofte et modefænomen, tænk bare på ‘kanon-’, ’knald-’, ‘über-’. Sådanne kender vi allerede fra middelalderens religiøse tekster, hvor ord som ‘altsumbætst’, ‘altsumværst’ optræder. Mens ingen i dag siger ‘altsombedst’ eller ‘altsomværst’, er Dagens ord lige så kurant i dag som i den urtebog fra ca. 1300 hvor der tales om ‘glohet’ jern.",
   "publication_date": "2026-12-20",
   "practice_words": [
@@ -50,6 +51,8 @@
     "OM",
     "GLOHET",
     "JERN",
-    "GLOHED"
+    "GLOHED",
+    "MEGET",
+    "VARM"
   ]
 }

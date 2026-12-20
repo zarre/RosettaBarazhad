@@ -412,6 +412,15 @@
           <button class="retry-button next-practice-button" id="next-practice-word" type="button" hidden>Next word</button>
         </section>
 
+        <section id="meaning-challenge" aria-label="Challenge 2: Meaning" hidden>
+          <p class="challenge-label">Challenge 2 of 2 · Meaning</p>
+          <p class="word-display" id="meaning-word-display" aria-label="Meaning challenge" hidden></p>
+          <section class="game" id="meaning-game" aria-label="Guess the meaning" hidden>
+            <div class="letter-row" id="meaning-letter-row"></div>
+            <p class="status-message" id="meaning-status-message" aria-live="polite"></p>
+          </section>
+        </section>
+
         <p class="storage-notice" id="storage-notice" role="status" hidden></p>
 
         <section class="result" id="result" aria-live="polite" hidden>
@@ -438,6 +447,11 @@
       const game = document.querySelector("#game");
       const letterRow = document.querySelector("#letter-row");
       const statusMessage = document.querySelector("#status-message");
+      const meaningChallenge = document.querySelector("#meaning-challenge");
+      const meaningWordDisplay = document.querySelector("#meaning-word-display");
+      const meaningGame = document.querySelector("#meaning-game");
+      const meaningLetterRow = document.querySelector("#meaning-letter-row");
+      const meaningStatusMessage = document.querySelector("#meaning-status-message");
       const nextPracticeButton = document.querySelector("#next-practice-word");
       const result = document.querySelector("#result");
       const secondaryBody = document.querySelector("#secondary-body");
@@ -445,11 +459,17 @@
       const DAILY_BODY_KEY = "barazhad.dailyBody";
       const DAILY_CONTENT_KEY = "barazhad.dailyContent";
       const PRACTICE_WORDS_KEY = "barazhad.practiceWords";
+      const primaryGameUI = { wordDisplay, game, letterRow, statusMessage };
+      const meaningGameUI = {
+        wordDisplay: meaningWordDisplay,
+        game: meaningGame,
+        letterRow: meaningLetterRow,
+        statusMessage: meaningStatusMessage,
+      };
       let currentMode = "daily";
       let dailyAnswer = "";
       let dailyMeaning = "";
       let dailyMeaningAnswer = "";
-      let dailyChallenge = 1;
       let dailyExplanation = "";
       let currentAnswer = "";
       let practiceWords = loadStoredPracticeWords();
@@ -497,7 +517,7 @@
 
       dailyModeButton.addEventListener("click", () => showMode("daily"));
       practiceModeButton.addEventListener("click", () => showMode("practice"));
-      nextPracticeButton.addEventListener("click", advanceChallenge);
+      nextPracticeButton.addEventListener("click", showNextPracticeWord);
 
       function toBarazhad(text) {
         return text
@@ -616,7 +636,6 @@
         dailyAnswer = answer;
         dailyMeaning = data.daily_meaning || extractMeaning(data.daily_body);
         dailyMeaningAnswer = toBarazhad(dailyMeaning).replace(/[^A-Z]/g, "");
-        dailyChallenge = 1;
         dailyExplanation = data.secondary_body || "";
         const savedData = {
           daily_body: data.daily_body,
@@ -636,6 +655,7 @@
         savePracticeDataInBrowser(savedData, practiceWords);
         isLoadingDailyWord = false;
         if (currentMode === "daily") {
+          meaningChallenge.hidden = true;
           loadingMessage.hidden = true;
           buildGame(dailyAnswer, "daily");
         } else if (!currentAnswer) {
@@ -668,6 +688,7 @@
       async function loadPracticeData() {
         isLoadingDailyWord = true;
         if (currentMode === "daily") {
+          meaningChallenge.hidden = true;
           loadingMessage.classList.remove("error-message");
           loadingMessage.replaceChildren("Loading today's word…");
           loadingMessage.hidden = false;
@@ -715,20 +736,22 @@
         return solved;
       }
 
-      function buildGame(answer, mode, displayWord = answer) {
-        currentAnswer = answer;
-        letterRow.replaceChildren();
+      function buildGame(answer, mode, displayWord = answer, ui = primaryGameUI, isMeaningChallenge = false) {
+        if (mode === "practice" || !isMeaningChallenge) currentAnswer = answer;
+        ui.letterRow.replaceChildren();
         nextPracticeButton.hidden = true;
         result.hidden = true;
         secondaryBody.textContent = "";
-        wordDisplay.textContent = displayWord;
-        wordDisplay.hidden = false;
-        game.hidden = false;
-        challengeLabel.hidden = mode !== "daily";
-        if (mode === "daily") {
-          challengeLabel.textContent = dailyMeaningAnswer
-            ? `Challenge ${dailyChallenge} of 2 · ${dailyChallenge === 1 ? "Word of the day" : "Meaning"}`
-            : "Word of the day";
+        ui.wordDisplay.textContent = displayWord;
+        ui.wordDisplay.hidden = false;
+        ui.game.hidden = false;
+        if (ui === primaryGameUI) {
+          challengeLabel.hidden = mode !== "daily";
+          if (mode === "daily") {
+            challengeLabel.textContent = dailyMeaningAnswer
+              ? "Challenge 1 of 2 · Word of the day"
+              : "Word of the day";
+          }
         }
 
         const wordStarts = new Set();
@@ -748,7 +771,7 @@
           input.spellcheck = false;
           input.inputMode = "text";
           input.setAttribute("aria-label", `Letter ${index + 1} of ${answer.length}`);
-          letterRow.append(input);
+          ui.letterRow.append(input);
 
           input.addEventListener("input", () => {
             const entered = toBarazhad(input.value).replace(/[^A-Z]/g, "");
@@ -761,29 +784,36 @@
 
             if (input.value && inputs[index + 1]) inputs[index + 1].focus();
             const solved = checkAnswer(inputs, answer);
-            statusMessage.textContent = solved
-              ? mode === "daily"
-                ? dailyChallenge === 1 && dailyMeaningAnswer
-                  ? "Solved! Continue to the meaning challenge."
-                  : "Solved! Today's explanation is below."
-                : "Solved! Choose Next word when you're ready."
-              : "Type a letter in each box.";
-            if (solved) {
-              if (mode === "daily") {
-                if (dailyChallenge === 1 && dailyMeaningAnswer) {
-                  nextPracticeButton.textContent = "Next challenge";
-                  nextPracticeButton.hidden = false;
-                } else {
-                  secondaryBody.textContent = toBarazhad(dailyExplanation);
-                  result.hidden = false;
-                }
-              } else {
-                nextPracticeButton.textContent = "Next word";
-                nextPracticeButton.hidden = false;
-              }
-            } else {
+            if (!solved) {
+              ui.statusMessage.textContent = "Type a letter in each box.";
               nextPracticeButton.hidden = true;
               result.hidden = true;
+              return;
+            }
+
+            if (mode === "daily") {
+              if (!isMeaningChallenge && dailyMeaningAnswer) {
+                ui.statusMessage.textContent = "Solved! Challenge 2 appears below.";
+                inputs.forEach((solvedInput) => {
+                  solvedInput.disabled = true;
+                });
+                meaningChallenge.hidden = false;
+                buildGame(
+                  dailyMeaningAnswer,
+                  "daily",
+                  toBarazhad(dailyMeaning),
+                  meaningGameUI,
+                  true,
+                );
+              } else {
+                ui.statusMessage.textContent = "Solved! Today's explanation is below.";
+                secondaryBody.textContent = toBarazhad(dailyExplanation);
+                result.hidden = false;
+              }
+            } else {
+              ui.statusMessage.textContent = "Solved! Choose Next word when you're ready.";
+              nextPracticeButton.textContent = "Next word";
+              nextPracticeButton.hidden = false;
             }
           });
 
@@ -799,7 +829,7 @@
           return input;
         });
 
-        statusMessage.textContent = "Type a letter in each box.";
+        ui.statusMessage.textContent = "Type a letter in each box.";
       }
 
       function refillPracticePool() {
@@ -832,15 +862,6 @@
         buildGame(practicePool.pop(), "practice");
       }
 
-      function advanceChallenge() {
-        if (currentMode === "daily") {
-          dailyChallenge = 2;
-          buildGame(dailyMeaningAnswer, "daily", toBarazhad(dailyMeaning));
-          return;
-        }
-        showNextPracticeWord();
-      }
-
       function showMode(mode) {
         currentMode = mode;
         const isDaily = mode === "daily";
@@ -853,10 +874,11 @@
         loadingMessage.hidden = true;
         practiceEmpty.hidden = true;
         result.hidden = true;
+        meaningChallenge.hidden = true;
+        challengeLabel.hidden = true;
 
         if (isDaily) {
           if (dailyAnswer) {
-            dailyChallenge = 1;
             buildGame(dailyAnswer, "daily");
           } else {
             currentAnswer = "";

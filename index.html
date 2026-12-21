@@ -535,7 +535,7 @@
       }
 
       function wordsFromBody(body) {
-        return toBarazhad(body).match(/[A-Z]+/g) || [];
+        return toBarazhad(body).match(/[A-Z0-9]+/g) || [];
       }
 
       function showStorageNotice(message) {
@@ -544,7 +544,7 @@
       }
 
       function uniquePracticeWords(...lists) {
-        return [...new Set(lists.flat().filter((word) => typeof word === "string" && /^[A-Z]+$/.test(word)))];
+        return [...new Set(lists.flat().filter((word) => typeof word === "string" && /^[A-Z0-9]+$/.test(word)))];
       }
 
       function loadStoredPracticeWords() {
@@ -629,7 +629,7 @@
         const dailyWord = typeof data.daily_word === "string"
           ? data.daily_word
           : extractWord(data.daily_body);
-        const answer = toBarazhad(dailyWord).replace(/[^A-Z]/g, "");
+        const answer = toBarazhad(dailyWord).replace(/[^A-Z0-9]/g, "");
         if (!answer) throw new Error("The published data has no readable daily word.");
         if (data.secondary_body !== undefined && typeof data.secondary_body !== "string") {
           throw new Error("The published explanation is invalid.");
@@ -640,7 +640,7 @@
 
         dailyAnswer = answer;
         dailyMeaning = data.daily_meaning || extractMeaning(data.daily_body);
-        dailyMeaningAnswer = toBarazhad(dailyMeaning).replace(/[^A-Z]/g, "");
+        dailyMeaningAnswer = toBarazhad(dailyMeaning).replace(/[^A-Z0-9]/g, "");
         dailyExplanation = data.secondary_body || "";
         const savedData = {
           daily_body: data.daily_body,
@@ -764,7 +764,7 @@
         const displayWords = displayWord.trim().split(/\s+/);
         displayWords.forEach((word, wordIndex) => {
           if (wordIndex > 0) wordStarts.add(lettersBefore);
-          lettersBefore += toBarazhad(word).replace(/[^A-Z]/g, "").length;
+          lettersBefore += toBarazhad(word).replace(/[^A-Z0-9]/g, "").length;
         });
 
         const inputs = Array.from(answer, (_, index) => {
@@ -775,11 +775,11 @@
           input.autocapitalize = "characters";
           input.spellcheck = false;
           input.inputMode = "text";
-          input.setAttribute("aria-label", `Letter ${index + 1} of ${answer.length}`);
+          input.setAttribute("aria-label", `Character ${index + 1} of ${answer.length}`);
           ui.letterRow.append(input);
 
           input.addEventListener("input", () => {
-            const entered = toBarazhad(input.value).replace(/[^A-Z]/g, "");
+            const entered = toBarazhad(input.value).replace(/[^A-Z0-9]/g, "");
             const letters = Array.from(entered);
             input.value = letters[0] || "";
             letters.slice(1).forEach((letter, offset) => {
@@ -790,7 +790,7 @@
             if (input.value && inputs[index + 1]) inputs[index + 1].focus();
             const solved = checkAnswer(inputs, answer);
             if (!solved) {
-              ui.statusMessage.textContent = "Type a letter in each box.";
+              ui.statusMessage.textContent = "Type a character in each box.";
               nextPracticeButton.hidden = true;
               result.hidden = true;
               return;
@@ -834,7 +834,7 @@
           return input;
         });
 
-        ui.statusMessage.textContent = "Type a letter in each box.";
+        ui.statusMessage.textContent = "Type a character in each box.";
       }
 
       function refillPracticePool() {

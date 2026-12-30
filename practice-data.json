@@ -1,9 +1,9 @@
 {
-  "daily_body": "<Holem>serpentine</Holem><Lemklas>substantiv, fælleskøn</Lemklas><Betydning>smal, kulørt papirstrimmel der bruges som pynt ved festlige lejligheder, fx nytårsaften; strimlen er viklet op i en lille ring, og mens man holder fast i den ene ende, kastes eller pustes strimlen ud i luften</Betydning><a query=\"serpentine\">Slå op</a>",
-  "daily_word": "serpentine",
-  "daily_meaning": "smal, kulørt papirstrimmel der bruges som pynt ved festlige lejligheder, fx nytårsaften; strimlen er viklet op i en lille ring, og mens man holder fast i den ene ende, kastes eller pustes strimlen ud i luften",
-  "secondary_body": "Som festpynt er serpentiner farverige og sjove, men det gælder i mindre grad deres sproglige forhistorie: Navnet på de spraglede papirstrimler med proptrækkerkrøllerne stammer nemlig fra middelalderlatin 'serpentinus' (slangeagtig), afledt af latin 'serpens', der egentlig er præsens participium af 'serpere' (krybe). Værsgo at pynte op!",
-  "publication_date": "2026-12-29",
+  "daily_body": "<Holem>harmonium</Holem><Lemklas>substantiv, intetkøn</Lemklas><Betydning>lille orgel uden piber, til brug i fx hjem eller skole</Betydning><a query=\"harmonium\">Slå op</a>",
+  "daily_word": "harmonium",
+  "daily_meaning": "lille orgel uden piber, til brug i fx hjem eller skole",
+  "secondary_body": "Dagens ord har påfaldende mange navne. Det lille orgel hvis bælg styres af fodpedaler, kendes fx også som et stueorgel, et trampeorgel, et trædeorgel og et pumpeorgel. Dertil kan også nævnes den spøgefulde betegnelse salmecykel. ",
+  "publication_date": "2026-12-30",
   "practice_words": [
     "FORSTAERKENDE",
     "FORLED",
@@ -489,6 +489,26 @@
     "SERPERE",
     "KRYBE",
     "VAERSGO",
-    "PYNTE"
+    "PYNTE",
+    "HARMONIUM",
+    "ORGEL",
+    "UDEN",
+    "PIBER",
+    "BRUG",
+    "HJEM",
+    "SKOLE",
+    "PAAFALDENDE",
+    "NAVNE",
+    "BAELG",
+    "STYRES",
+    "FODPEDALER",
+    "STUEORGEL",
+    "TRAMPEORGEL",
+    "TRAEDEORGEL",
+    "PUMPEORGEL",
+    "DERTIL",
+    "NAEVNES",
+    "SPOEGEFULDE",
+    "SALMECYKEL"
   ]
 }

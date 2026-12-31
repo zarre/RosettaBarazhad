@@ -1,9 +1,9 @@
 {
-  "daily_body": "<Holem>harmonium</Holem><Lemklas>substantiv, intetkøn</Lemklas><Betydning>lille orgel uden piber, til brug i fx hjem eller skole</Betydning><a query=\"harmonium\">Slå op</a>",
-  "daily_word": "harmonium",
-  "daily_meaning": "lille orgel uden piber, til brug i fx hjem eller skole",
-  "secondary_body": "Dagens ord har påfaldende mange navne. Det lille orgel hvis bælg styres af fodpedaler, kendes fx også som et stueorgel, et trampeorgel, et trædeorgel og et pumpeorgel. Dertil kan også nævnes den spøgefulde betegnelse salmecykel. ",
-  "publication_date": "2026-12-30",
+  "daily_body": "<Holem>skyde nytåret ind</Holem><Betydning>affyre fyrværkeri for at fejre årsskiftet</Betydning><a query=\"skyde+nytåret+ind\">Slå op</a>",
+  "daily_word": "skyde nytåret ind",
+  "daily_meaning": "affyre fyrværkeri for at fejre årsskiftet",
+  "secondary_body": "Den Danske Ordbog ønsker alle en rigtig god nytårsaften!",
+  "publication_date": "2026-12-31",
   "practice_words": [
     "FORSTAERKENDE",
     "FORLED",
@@ -509,6 +509,15 @@
     "DERTIL",
     "NAEVNES",
     "SPOEGEFULDE",
-    "SALMECYKEL"
+    "SALMECYKEL",
+    "SKYDE",
+    "NYTAARET",
+    "IND",
+    "AFFYRE",
+    "FYRVAERKERI",
+    "FEJRE",
+    "AARSSKIFTET",
+    "OENSKER",
+    "RIGTIG"
   ]
 }
